@@ -1,0 +1,4 @@
+# Course slides stay out of the repo
+*.pdf
+__pycache__/
+.venv/
