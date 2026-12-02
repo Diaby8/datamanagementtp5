@@ -18,6 +18,8 @@ What the tool does NOT see (needs a human reviewer):
 - `classification` of card_last4 going from `restricted` to `confidential` is only INFO.
 - A new allowed value (e.g. `method = klarna`) is not flagged, although consumers' filters would miss it.
 
+Tried and dropped: a quality rule on `card_last4` (0 to 9999). It made the teacher's v1.1 **breaking** (ERROR "Removed quality rule", `loosens`), because v1.1 does not have it. Removing or loosening a quality rule is breaking for consumers, so every rule added to v1.0.0 must also exist in later versions.
+
 ## 3. `ci_example/.github/workflows/data-contracts.yml`
 Triggered on every PR touching `contracts/**`. Three steps:
 1. **Lint**: `datacontract lint contracts/payments.yaml`

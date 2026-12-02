@@ -79,7 +79,7 @@ schema:
         required: false
         classification: restricted
         tags: ['pii']
-        description: Last 4 digits of the card used (personal data). Empty when the method has no card or the provider did not send it.
+        description: Last 4 digits of the card used (personal data), 0000 to 9999, kept as text so leading zeros are not lost. Empty when the method has no card or the provider did not send it.
       - name: status
         logicalType: string
         required: true

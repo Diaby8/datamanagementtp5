@@ -3,47 +3,49 @@
 **Version** 0.1 (draft, 2026-12-02) · **Owner** Chief Data Officer (CDO) · **Approved by the Data Council on** _pending_ · **Review** every 12 months
 
 ## 1. Purpose
-In November a payment feed silently switched from euros to cents: revenue was inflated ×100 and three Finance and Sales dashboards were wrong before anyone noticed. This policy makes sure that data used for decisions has an owner, written rules, and is tested **before** it is used, so the next unit change is blocked at the door instead of found by a user.
+In November the payments feed switched amounts from euros to cents without warning: every revenue figure built on it, in `fct_orders` and the 3 dashboards downstream, would be 100 times too high. This policy makes sure gold data has an owner, written rules, and is tested **before** use, so the next change is blocked at the source instead of found downstream.
 
 ## 2. Scope
-**In scope (year 1):** gold data, i.e. the models behind Finance and Sales reporting (`fct_orders`, revenue, refunds) and the sources that feed them (orders, payments, shipments).
-**Out of scope (year 1):** bronze and silver layers, ad-hoc analyst sandboxes, exports to third parties (handled by the privacy policy). They join the scope in year 2.
+**In (year 1):** gold data behind Finance and Sales reporting (`fct_orders`, revenue, refunds) and the sources feeding it (orders, payments, shipments).
+**Out (year 1):** bronze and silver layers, analyst sandboxes. They join in year 2.
 
-## 3. Principles (what, not how)
-1. **Every gold dataset has a named owner**, who is accountable for its quality.
-2. **Rules are written down and published** in a data contract that every consumer can read.
-3. **Data is tested before it is used.** Data that fails a blocking rule never reaches a dashboard.
-4. **No silent change, no silent fix.** Producers announce changes; we fix only what is certain and quarantine what is in doubt. We never invent a value.
-5. **Quality is measured and reported**, and the trend is shown to the Data Council every month.
+## 3. Principles
+1. Every gold dataset has a **named owner**, accountable for its quality.
+2. Rules are **written and published** in a data contract that every consumer can read.
+3. Data is **tested before use**; data failing a blocking rule never reaches a dashboard.
+4. **No silent change, no silent fix:** we fix only what is certain, quarantine what is in doubt, never invent a value.
+5. Quality is **measured**, and the trend is shown to the Data Council every month.
 
-## 4. Standards (measurable rules that apply to every gold dataset)
+## 4. Standards (every gold dataset)
 | Dimension | Standard | Threshold |
 |---|---|---|
-| Completeness | Mandatory fields (keys, dates, amounts, statuses) are filled | Keys **100%**; other mandatory fields **≥ 99%** |
-| Uniqueness | Primary keys are unique; a key with conflicting values is quarantined | **100%** unique, **0** conflicting duplicates in gold |
-| Validity | Values follow the contract: allowed values, ISO 8601 dates, ISO 4217 currency, amounts in **EUR with 2 decimals** in the expected range | **≥ 99.5%** valid rows; **0** rows outside the money range |
-| Timeliness | Daily feeds arrive before 06:00 Europe/Paris | **≥ 95%** of days on time; data never older than **24 h** |
+| Completeness | Mandatory fields filled | Keys 100%; other mandatory fields ≥ 99% |
+| Uniqueness | Primary keys unique | 100%; conflicting duplicates quarantined |
+| Validity | Allowed values, ISO dates and currency, amounts in EUR in the contract range | ≥ 99.5% valid rows; 0 amounts out of range |
+| Timeliness | Daily feeds delivered before 06:00 Europe/Paris | ≥ 95% of days on time; never older than 24 h |
 
 ## 5. Roles (RACI)
 | Activity | Owner | Steward | Custodian | Data Council |
 |---|---|---|---|---|
-| Define the quality rules and thresholds for a dataset | **A** | R | C | I |
+| Set rules and thresholds for a dataset | **A** | R | C | I |
 | Write and publish the data contract | A | **R** | C | I |
-| Run the tests in the pipeline and CI, quarantine failing rows | I | C | **A/R** | – |
-| Approve a breaking change to a contract (MAJOR) | **A/R** | R | C | I |
+| Run the tests in CI and quarantine failing rows | I | C | **A/R** | – |
+| Fix a quality incident at its source | **A** | C | R | I |
 | Grant an exception or change this policy | C | C | I | **A/R** |
 
+A **breaking contract change** follows the contract life cycle: the producer proposes (R), the main consumer approves (A), the data platform runs the checks.
+
 ## 6. Incident handling
-| Severity | Example | Who is alerted | Response |
+| Severity | Example | Alert | Response |
 |---|---|---|---|
-| **SEV 1, critical** | Wrong unit or amount, personal data exposed, gold dashboard wrong | Owner + Steward + consumers | Load blocked; alert within **1 h**; fix or rollback within **1 business day** |
-| **SEV 2, high** | Conflicting duplicates, > 1% of rows quarantined, feed late > 24 h | Steward + Custodian | Alert within **4 h**; fix within **3 business days** |
-| **SEV 3, low** | Label typo fixed automatically, description missing | Steward | Weekly review |
+| **SEV 1** | Wrong unit or amount, personal data exposed | Owner, steward, consumers within **1 h** | Load blocked; fixed within **1 business day** |
+| **SEV 2** | Conflicting duplicates, > 1% rows quarantined, feed > 24 h late | Steward, custodian within **4 h** | Fixed within **3 business days** |
+| **SEV 3** | Label typo fixed automatically | Steward, weekly review | Next sprint |
 
-Every SEV 1 and SEV 2 incident gets a short blameless post-mortem, logged in `governance/decisions.md`.
+SEV 1 and SEV 2 get a blameless post-mortem, presented to the Data Council.
 
-## 7. Procedures (how: links)
-Data contracts and CI checks (lint, test against data, breaking change) in `contracts/` and `.github/workflows/data-contracts.yml` · versioning and deprecation rules in `governance/contract_policy.md` · cleaning and quarantine rules in `docs/cleaning_rules.md` · CI runbook in `docs/runbook_ci.md`.
+## 7. Procedures (in this repo)
+Contract `contracts/payments.yaml` · CI gate (lint, test, breaking change) `.github/workflows/data-contracts.yml` · KPIs `ctp/ctp5/diaby/governance_kpis.csv`.
 
-## 8. Exceptions and review
-Only the **Data Council** grants an exception, in writing, for **at most 90 days**, with an owner and a fix date. Exceptions are logged and reviewed at the next Council. This policy is reviewed every 12 months, or after any SEV 1 incident.
+## 8. Exceptions
+Only the Data Council grants an exception: in writing, **90 days max**, with an owner and a fix date.
