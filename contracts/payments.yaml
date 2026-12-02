@@ -51,18 +51,18 @@ schema:
             arguments:
               validValues: ['card', 'paypal', 'bank_transfer', 'apple_pay']
             mustBe: 0
-      - name: amount
+      - name: amount_eur
         logicalType: number
         required: true
         description: Amount of the payment in EUROS with 2 decimals (e.g. 54.50) - NOT cents. Always positive; refunds are identified by status, not by a negative amount.
         quality:
           - type: sql
             description: No single payment is above 2,000 EUR or zero/negative. A cents batch (x100) breaks this rule.
-            query: SELECT COUNT(*) FROM payments WHERE amount > 2000 OR amount <= 0
+            query: SELECT COUNT(*) FROM payments WHERE amount_eur > 2000 OR amount_eur <= 0
             mustBe: 0
           - type: sql
             description: The average payment stays in a realistic euro range (history is about 236 EUR). A cents batch averages about 19,000.
-            query: SELECT AVG(amount) FROM payments
+            query: SELECT AVG(amount_eur) FROM payments
             mustBeBetween: [20, 500]
       - name: currency
         logicalType: string

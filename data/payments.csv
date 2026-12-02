@@ -1,4 +1,4 @@
-payment_id,order_id,payment_date,method,amount,currency,card_last4,status
+payment_id,order_id,payment_date,method,amount_eur,currency,card_last4,status
 900001,700002,2026-10-08,apple_pay,217.38,EUR,,captured
 900002,700003,2026-04-11,bank_transfer,33.97,EUR,,captured
 900003,700004,2025-11-03,apple_pay,54.5,EUR,6552,captured
